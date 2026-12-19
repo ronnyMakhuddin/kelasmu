@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { Users, GraduationCap, BookOpen, Link2, RefreshCw, FileText, ClipboardList } from "lucide-react";
+import { Users, GraduationCap, BookOpen, Link2, FileText, ClipboardList } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { one, q } from "@/lib/db";
 import { PageHeader, Flash, Stat } from "@/components/ui";
-import { SkSubmit } from "@/components/sk";
-import { syncErapor } from "../../actions/admin";
 import { fmtDate } from "@/lib/util";
 
 export const metadata = { title: "Dasbor Admin" };
@@ -23,7 +21,6 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     join lms.guru g on g.id=p.guru_id join lms.users u on u.id=g.user_id
     order by n desc, k.nama, m.nama limit 8`);
   const peng = await q("select judul, created_at from lms.pengumuman order by created_at desc limit 4");
-  const erapor = !!(process.env.ERAPOR_DATABASE_URL || process.env.ERAPOR_POSTGRES_URL);
 
   return (
     <>
@@ -62,19 +59,6 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </section>
 
         <div className="space-y-6">
-          <section className="card p-5">
-            <h2 className="text-lg font-extrabold">Sinkron dari e-Rapor</h2>
-            <p className="mt-1 text-sm text-muted">
-              Ambil data guru, siswa, kelas, mapel, dan pembagian mengajar terbaru dari e-Rapor. Password yang sudah diganti di KelasMU tidak ditimpa.
-            </p>
-            {erapor ? (
-              <form action={syncErapor} className="mt-4">
-                <SkSubmit word="shu" variant="green"><RefreshCw className="size-4" />Sinkronkan sekarang</SkSubmit>
-              </form>
-            ) : (
-              <p className="mt-3 rounded-xl bg-brand/15 p-3 text-sm font-semibold">Atur <code>ERAPOR_DATABASE_URL</code> di Vercel untuk mengaktifkan tombol ini.</p>
-            )}
-          </section>
           <section className="card p-5">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-lg font-extrabold">Pengumuman</h2>

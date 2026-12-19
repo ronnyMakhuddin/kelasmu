@@ -1,6 +1,5 @@
 "use server";
 import bcrypt from "bcryptjs";
-import pg from "pg";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { pool, q, one } from "@/lib/db";
@@ -196,33 +195,4 @@ export async function deletePengumuman(fd: FormData) {
   await requireUser("admin");
   await q("delete from lms.pengumuman where id=$1", [num(fd, "id")]);
   back("/admin/pengumuman", "Pengumuman dihapus");
-}
-
-/* ───── Sinkronisasi e-Rapor (Supabase) ───── */
-export async function syncErapor() {
-  await requireUser("admin");
-  const url = process.env.ERAPOR_DATABASE_URL || process.env.ERAPOR_POSTGRES_URL;
-  if (!url) back("/admin", "ERAPOR_DATABASE_URL belum diatur di Vercel", true);
-  const c = new pg.Client({ connectionString: url.replace(/([?&])sslmode=[^&]*&?/, "$1").replace(/[?&]$/, ""), ssl: { rejectUnauthorized: false } });
-  let hasil: { guru: number; siswa: number; pengajaran: number };
-  try {
-    await c.connect();
-    const { rows } = await c.query(`select json_build_object(
-      'tahun_ajaran', (select nama from tahun_ajaran where aktif order by id desc limit 1),
-      'jurusan', coalesce((select json_agg(json_build_object('id',id,'kode',kode,'nama',nama)) from jurusan), '[]'),
-      'guru', coalesce((select json_agg(json_build_object('id',id,'nip',nip,'nama',nama,'jk',jk,'telepon',telepon,'username',username,'password_hash',password_hash,'aktif',aktif)) from guru), '[]'),
-      'kelas', coalesce((select json_agg(json_build_object('id',id,'nama',nama,'tingkat',tingkat,'jurusan_id',jurusan_id,'wali_guru_id',wali_guru_id)) from kelas), '[]'),
-      'mapel', coalesce((select json_agg(json_build_object('id',id,'kode',kode,'nama',nama,'kelompok',kelompok)) from mapel), '[]'),
-      'mengajar', coalesce((select json_agg(json_build_object('id',id,'guru_id',guru_id,'kelas_id',kelas_id,'mapel_id',mapel_id)) from mengajar), '[]'),
-      'siswa', coalesce((select json_agg(json_build_object('id',id,'nis',nis,'nisn',nisn,'nama',nama,'jk',jk,'kelas_id',kelas_id,'aktif',aktif)) from siswa), '[]')
-    ) as p`);
-    const r = await one<{ h: typeof hasil }>("select lms.sync_erapor($1::jsonb) as h", [JSON.stringify(rows[0].p)]);
-    hasil = r!.h;
-  } catch (e) {
-    console.error("sync e-rapor", e);
-    await c.end().catch(() => {});
-    back("/admin", "Gagal sinkron dari e-Rapor: periksa ERAPOR_DATABASE_URL", true);
-  }
-  await c.end().catch(() => {});
-  back("/admin", `Sinkron selesai: ${hasil.guru} guru, ${hasil.siswa} siswa, ${hasil.pengajaran} kelas online`);
 }
