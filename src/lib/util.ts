@@ -40,3 +40,38 @@ export function safeUrl(url?: string | null) {
     return null;
   }
 }
+
+export type Embed = { kind: "video" | "frame" | "image"; src: string; ratio: "video" | "doc" | "slide" };
+
+/** Ubah tautan materi menjadi sesuatu yang bisa ditampilkan langsung di halaman. */
+export function embedFor(url?: string | null): Embed | null {
+  const safe = safeUrl(url);
+  if (!safe) return null;
+  const yt = youtubeId(safe);
+  if (yt) return { kind: "video", src: `https://www.youtube-nocookie.com/embed/${yt}`, ratio: "video" };
+  const u = new URL(safe);
+  const host = u.hostname.replace(/^www\./, "");
+  const path = u.pathname;
+  if (host === "drive.google.com") {
+    const file = path.match(/\/file\/d\/([\w-]+)/)?.[1] || (/^\/(open|uc)$/.test(path) ? u.searchParams.get("id") : null);
+    if (file) return { kind: "frame", src: `https://drive.google.com/file/d/${file}/preview`, ratio: "doc" };
+    const folder = path.match(/\/folders\/([\w-]+)/)?.[1];
+    if (folder) return { kind: "frame", src: `https://drive.google.com/embeddedfolderview?id=${folder}#list`, ratio: "doc" };
+  }
+  if (host === "docs.google.com") {
+    const m = path.match(/^\/(document|presentation|spreadsheets|forms)\/d\/(e\/)?([\w-]+)/);
+    if (m) {
+      const [, type, e, id] = m;
+      if (type === "presentation") return { kind: "frame", src: `https://docs.google.com/presentation/d/${e ?? ""}${id}/embed`, ratio: "slide" };
+      if (type === "forms") return { kind: "frame", src: `https://docs.google.com/forms/d/${e ?? ""}${id}/viewform?embedded=true`, ratio: "doc" };
+      return { kind: "frame", src: `https://docs.google.com/${type}/d/${e ?? ""}${id}/preview`, ratio: "doc" };
+    }
+  }
+  if (host === "canva.com" && /^\/design\/[\w-]+/.test(path)) {
+    const base = path.replace(/\/(edit|view|watch)?\/?$/, "");
+    return { kind: "frame", src: `https://www.canva.com${base}/view?embed`, ratio: "slide" };
+  }
+  if (/\.pdf$/i.test(path)) return { kind: "frame", src: safe, ratio: "doc" };
+  if (/\.(png|jpe?g|gif|webp|svg)$/i.test(path)) return { kind: "image", src: safe, ratio: "doc" };
+  return null;
+}

@@ -6,7 +6,7 @@ import { PageHeader, Flash, Empty, stripFor } from "@/components/ui";
 import { SkSubmit, PendingButton } from "@/components/sk";
 import { kirimDiskusi, hapusDiskusi } from "../../../actions/kelas";
 import { MateriForm, TugasForm } from "@/components/forms";
-import { fmtDate, youtubeId } from "@/lib/util";
+import { fmtDate, youtubeId, embedFor } from "@/lib/util";
 
 type SP = Promise<{ tab?: string; msg?: string; err?: string }>;
 
@@ -72,7 +72,7 @@ async function MateriTab({ id, isGuru, siswaId }: { id: number; isGuru: boolean;
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-extrabold">{m.judul}</span>
-                {youtubeId(m.link) ? <PlayCircle className="size-4 text-danger" aria-label="Video" /> : m.link ? <Link2 className="size-4 text-muted" aria-label="Tautan" /> : null}
+                {youtubeId(m.link) ? <PlayCircle className="size-4 text-danger" aria-label="Video" /> : embedFor(m.link) ? <FileText className="size-4 text-leaf" aria-label="Dokumen" /> : m.link ? <Link2 className="size-4 text-muted" aria-label="Tautan" /> : null}
                 {m.selesai && <span className="badge text-[#00753a]"><CheckCircle2 className="size-3" />Selesai</span>}
               </div>
               {m.cuplikan && <p className="mt-1 line-clamp-2 text-sm text-muted">{m.cuplikan}</p>}

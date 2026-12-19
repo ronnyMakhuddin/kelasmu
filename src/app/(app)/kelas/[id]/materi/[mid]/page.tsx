@@ -6,7 +6,7 @@ import { PageHeader, Flash } from "@/components/ui";
 import { SkCheck, PendingButton } from "@/components/sk";
 import { MateriForm } from "@/components/forms";
 import { deleteMateri, toggleSelesai } from "@/app/actions/kelas";
-import { fmtDate, youtubeId, safeUrl } from "@/lib/util";
+import { fmtDate, embedFor, safeUrl } from "@/lib/util";
 
 export default async function MateriPage({ params, searchParams }: { params: Promise<{ id: string; mid: string }>; searchParams: Promise<{ msg?: string; err?: string; edit?: string }> }) {
   const p = await params;
@@ -18,7 +18,7 @@ export default async function MateriPage({ params, searchParams }: { params: Pro
   );
   if (!m) notFound();
   const selesai = siswaId ? !!(await one("select 1 from lms.materi_selesai where materi_id=$1 and siswa_id=$2", [mid, siswaId])) : false;
-  const yt = youtubeId(m.link);
+  const em = embedFor(m.link);
   const link = safeUrl(m.link);
   const pembaca = isGuru ? await q("select u.nama, ms.at from lms.materi_selesai ms join lms.siswa s on s.id=ms.siswa_id join lms.users u on u.id=s.user_id where ms.materi_id=$1 order by ms.at", [mid]) : [];
 
@@ -33,14 +33,22 @@ export default async function MateriPage({ params, searchParams }: { params: Pro
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
           <article className="card min-w-0 p-5 md:p-7">
-            {yt && (
-              <div className="mb-5 aspect-video overflow-hidden rounded-xl border-[2.5px] border-ink">
-                <iframe className="size-full" src={`https://www.youtube-nocookie.com/embed/${yt}`} title={m.judul} allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+            {em && (
+              <div className={`mb-5 overflow-hidden rounded-xl border-[2.5px] border-ink bg-paper ${em.ratio === "video" ? "aspect-video" : em.ratio === "slide" ? "aspect-[16/10]" : "h-[75vh] min-h-[420px]"}`}>
+                {em.kind === "image" ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={em.src} alt={m.judul} className="size-full object-contain" />
+                ) : (
+                  <iframe className="size-full" src={em.src} title={m.judul} allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+                )}
               </div>
             )}
-            {m.konten ? <div className="prose-lms">{m.konten}</div> : !yt && <p className="text-muted">Materi ini hanya berisi tautan.</p>}
-            {link && !yt && (
-              <a href={link} target="_blank" rel="noopener noreferrer" className="btn mt-5"><ExternalLink className="size-4" />Buka tautan materi</a>
+            {m.konten ? <div className="prose-lms">{m.konten}</div> : !em && <p className="text-muted">Materi ini berupa tautan.</p>}
+            {link && em?.kind !== "video" && (
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <a href={link} target="_blank" rel="noopener noreferrer" className="btn"><ExternalLink className="size-4" />{em ? "Buka di tab baru" : "Buka tautan materi"}</a>
+                {em && <span className="text-xs text-muted">Jika pratinjau kosong, pastikan file dibagikan “Siapa saja yang memiliki link”.</span>}
+              </div>
             )}
           </article>
           <aside className="space-y-4">

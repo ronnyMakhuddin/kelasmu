@@ -10,7 +10,7 @@ export function MateriForm({ pid, m }: { pid: number; m?: { id: number; judul: s
       {m && <input type="hidden" name="id" value={m.id} />}
       <div><label className="label" htmlFor="mt-judul">Judul</label><input id="mt-judul" name="judul" defaultValue={m?.judul} className="input" required /></div>
       <div><label className="label" htmlFor="mt-konten">Isi materi</label><textarea id="mt-konten" name="konten" defaultValue={m?.konten} className="input min-h-40" placeholder="Ringkasan, langkah, atau penjelasan…" /></div>
-      <div><label className="label" htmlFor="mt-link">Tautan (YouTube / Google Drive / web)</label><input id="mt-link" name="link" type="url" defaultValue={m?.link ?? ""} className="input" placeholder="https://" /></div>
+      <div><label className="label" htmlFor="mt-link">Tautan (YouTube, Google Drive/Docs/Slides, Canva, PDF)</label><input id="mt-link" name="link" type="url" defaultValue={m?.link ?? ""} className="input" placeholder="https://" /><p className="mt-1 text-xs text-muted">Akan tampil langsung di halaman materi. File Drive harus dibagikan “Siapa saja yang memiliki link”.</p></div>
       <SkSubmit word="pon" block>{m ? "Simpan" : "Terbitkan Materi"}</SkSubmit>
     </form>
   );
