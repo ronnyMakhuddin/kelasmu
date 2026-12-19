@@ -24,7 +24,7 @@ export function TugasForm({ pid, t }: { pid: number; t?: { id: number; judul: st
       {t && <input type="hidden" name="id" value={t.id} />}
       <div><label className="label" htmlFor="tg-judul">Judul</label><input id="tg-judul" name="judul" defaultValue={t?.judul} className="input" required /></div>
       <div><label className="label" htmlFor="tg-ins">Instruksi</label><textarea id="tg-ins" name="instruksi" defaultValue={t?.instruksi} className="input min-h-32" /></div>
-      <div className="grid grid-cols-[1fr_96px] gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_104px] gap-3">
         <div><label className="label" htmlFor="tg-dl">Batas (WIB)</label><input id="tg-dl" name="deadline" type="datetime-local" defaultValue={t?.deadlineInput} className="input" /></div>
         <div><label className="label" htmlFor="tg-max">Nilai maks</label><input id="tg-max" name="nilai_maks" type="number" min={1} max={1000} defaultValue={t?.nilai_maks ?? 100} className="input" /></div>
       </div>

@@ -24,6 +24,8 @@ class SkSubmit extends fx.Base {
     :host([variant=green]) button{background:#00a651;color:#fff}
     :host([variant=light]) button{background:#fff}
     :host([block]){display:block}
+    /* Lapisan belakang selebar layar (bukan +200px di tiap sisi) agar tombol dekat tepi tidak membuat halaman melebar */
+    canvas.back{position:fixed;left:0;top:0;width:100vw;height:100vh}
     button:active{box-shadow:0 0 0 var(--sk-ink)}
     button[disabled]{cursor:progress;opacity:.75}
     .spin{display:none;width:14px;height:14px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite}
