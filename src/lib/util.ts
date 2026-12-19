@@ -62,6 +62,11 @@ export function embedFor(url?: string | null): Embed | null {
     const m = path.match(/^\/(document|presentation|spreadsheets|forms)\/d\/(e\/)?([\w-]+)/);
     if (m) {
       const [, type, e, id] = m;
+      // File Office (pptx/docx/xlsx) yang hanya "dibuka dengan" Google Slides/Docs (rtpof=true) tidak bisa
+      // memakai /embed atau /preview milik Docs; pratinjau Drive bisa menampilkannya langsung.
+      if (!e && type !== "forms" && u.searchParams.get("rtpof") === "true") {
+        return { kind: "frame", src: `https://drive.google.com/file/d/${id}/preview`, ratio: type === "presentation" ? "slide" : "doc" };
+      }
       if (type === "presentation") return { kind: "frame", src: `https://docs.google.com/presentation/d/${e ?? ""}${id}/embed`, ratio: "slide" };
       if (type === "forms") return { kind: "frame", src: `https://docs.google.com/forms/d/${e ?? ""}${id}/viewform?embedded=true`, ratio: "doc" };
       return { kind: "frame", src: `https://docs.google.com/${type}/d/${e ?? ""}${id}/preview`, ratio: "doc" };
